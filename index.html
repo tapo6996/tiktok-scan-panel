@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="color-scheme" content="light">
+<title>Bộ lọc quét</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&display=swap">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root { --navy: #06183a; --navy-2: #0f2f63; --sky: #a9c8fb; --ice: #cfe0fd; --ice-2: #e6effe; --blue: #2b62c4;
+  --bg: #f3f5f9; --ink: #0b1a33; --muted: #66728a; --line: #e4e9f2; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.45 "Be Vietnam Pro", system-ui, sans-serif; }
+button, input { font: inherit; color: inherit; }
+svg { display: block; width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+
+header { padding: 26px 20px 50px; color: #fff; background: radial-gradient(120% 130% at 100% 0, #1b4688 0, var(--navy-2) 28%, var(--navy) 70%); }
+h1 { margin: 0 0 20px; font-size: 27px; line-height: 1.22; font-weight: 500; letter-spacing: -.02em; }
+h1 span { display: block; color: var(--sky); }
+.search { display: flex; gap: 10px; }
+.search label { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; height: 50px; padding: 0 18px; border-radius: 25px; background: #fff; color: var(--ink); }
+.search svg { flex: none; }
+.search input { flex: 1; min-width: 0; height: 100%; border: 0; outline: 0; background: none; font-size: 16px; }
+.search input::placeholder { color: #8a94a8; font-size: 14px; }
+.search button { flex: none; width: 50px; height: 50px; display: grid; place-items: center; border: 0; border-radius: 50%; background: #fff; color: var(--ink); }
+
+main { position: relative; margin-top: -28px; padding: 14px 14px calc(116px + env(safe-area-inset-bottom)); border-radius: 28px 28px 0 0; background: var(--bg); display: grid; gap: 12px; }
+section { padding: 18px; border-radius: 24px; background: #fff; box-shadow: 0 6px 20px #0b1a330a; }
+h2 { margin: 0; font-size: 15px; font-weight: 600; }
+.top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+.pill { padding: 5px 12px; border-radius: 14px; background: var(--ice-2); color: var(--blue); font-size: 13px; font-weight: 500; }
+
+.cats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px 4px; }
+.cats button { display: flex; flex-direction: column; align-items: center; gap: 7px; padding: 0; border: 0; background: none; color: var(--muted); font-size: 12px; line-height: 1.3; }
+.cats span { width: 54px; height: 54px; display: grid; place-items: center; border-radius: 50%; background: #f1f4f9; color: var(--ink); transition: background .15s, color .15s; }
+.cats [aria-pressed=true] { color: var(--ink); font-weight: 600; }
+.cats [aria-pressed=true] span { background: var(--navy); color: #fff; }
+
+.ice { background: linear-gradient(135deg, #bfd6fd, var(--ice) 45%, var(--ice-2)); box-shadow: none; }
+.big { display: block; margin-top: 4px; font-size: 27px; line-height: 1.25; font-weight: 600; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.hint { color: var(--muted); font-size: 13px; }
+.ice .hint { color: #48597a; }
+.metric + .metric { margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--line); }
+.metric .row { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.metric .big { margin: 0; font-size: 23px; white-space: nowrap; }
+
+.slider { position: relative; height: 44px; margin-top: 6px; }
+.slider::before, .slider i { content: ""; position: absolute; top: 19px; height: 6px; border-radius: 3px; }
+.slider::before { left: 0; right: 0; background: #e6ebf4; }
+.ice .slider::before { background: #ffffffb3; }
+.slider i { background: var(--navy); }
+input[type=range] { position: absolute; inset: 0; width: 100%; height: 44px; margin: 0; background: none; -webkit-appearance: none; appearance: none; pointer-events: none; touch-action: pan-y; }
+input[type=range]::-webkit-slider-runnable-track { background: none; }
+input[type=range]::-moz-range-track { background: none; }
+input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; pointer-events: auto; width: 28px; height: 28px; border: 8px solid #fff; border-radius: 50%; background: var(--navy); box-shadow: 0 2px 8px #0b1a3340; }
+input[type=range]::-moz-range-thumb { box-sizing: border-box; pointer-events: auto; width: 28px; height: 28px; border: 8px solid #fff; border-radius: 50%; background: var(--navy); box-shadow: 0 2px 8px #0b1a3340; }
+
+.switch { display: flex; justify-content: space-between; align-items: center; gap: 14px; }
+.switch b { display: block; font-weight: 600; }
+.switch input { flex: none; -webkit-appearance: none; appearance: none; width: 50px; height: 30px; margin: 0; border-radius: 15px; background: #d6dde9; transition: background .15s; }
+.switch input::before { content: ""; display: block; width: 24px; height: 24px; margin: 3px; border-radius: 50%; background: #fff; box-shadow: 0 1px 4px #0b1a3333; transition: transform .15s; }
+.switch input:checked { background: var(--navy); }
+.switch input:checked::before { transform: translateX(20px); }
+
+.bar { position: fixed; z-index: 5; left: 0; right: 0; bottom: 0; padding: 24px 14px calc(14px + env(safe-area-inset-bottom)); background: linear-gradient(#f3f5f900, var(--bg) 40%); pointer-events: none; }
+#go { pointer-events: auto; width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 11px 11px 11px 22px; border: 0; border-radius: 24px; background: linear-gradient(100deg, var(--navy), var(--navy-2)); color: #fff; text-align: left; }
+#go b { display: block; font-size: 16px; font-weight: 600; }
+#go small { color: var(--sky); font-size: 13px; }
+#go span { flex: none; width: 46px; height: 46px; display: grid; place-items: center; border-radius: 50%; background: #fff; color: var(--navy); }
+#go:active { opacity: .88; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Tìm sản phẩm <span>đáng bán hôm nay</span></h1>
+  <div class="search">
+    <label><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg>
+      <input type="search" id="keyword" maxlength="60" placeholder="Từ khóa, ví dụ: váy ngủ" aria-label="Từ khóa" enterkeyhint="done"></label>
+    <button type="button" id="reset" aria-label="Đặt lại bộ lọc"><svg viewBox="0 0 24 24"><path d="M5 12a7 7 0 1 0 2.3-5.200L5 9M5 4.500V9h4.500"/></svg></button>
+  </div>
+</header>
+<main>
+  <section><div class="top"><h2>Ngành hàng</h2><output class="pill" id="catsOut"></output></div><div class="cats" id="cats"></div></section>
+  <section class="ice"><h2>Khoảng giá</h2><output class="big" id="priceOut"></output>
+    <div class="slider"><i></i><input type="range" id="min" aria-label="Giá từ"><input type="range" id="max" aria-label="Giá đến"></div></section>
+  <section>
+    <div class="metric"><div class="row"><div><h2>Tăng trưởng</h2><span class="hint">Doanh thu, tối thiểu</span></div><output class="big" id="growthOut"></output></div>
+      <div class="slider"><i></i><input type="range" id="growth" aria-label="Tăng trưởng từ"></div></div>
+    <div class="metric"><div class="row"><div><h2>Hoa hồng</h2><span class="hint">Tối thiểu</span></div><output class="big" id="commissionOut"></output></div>
+      <div class="slider"><i></i><input type="range" id="commission" aria-label="Hoa hồng từ"></div></div>
+  </section>
+  <section class="ice"><label class="switch"><span><b>Xem creators và ads</b><span class="hint">Tốn thêm 10 call Kalodata</span></span><input type="checkbox" id="details"></label></section>
+</main>
+<div class="bar"><button type="button" id="go"><div><b>Quét top 5</b><small id="cost"></small></div><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button></div>
+<script>
+// Keep the ids in step with CATEGORIES in the bot's panel.py.
+const CATS = [[601152, "Thời trang nữ"], [824328, "Thời trang nam"], [842888, "Đồ lót nữ"], [843016, "Đồ ngủ nữ"],
+  [601352, "Giày dép"], [605248, "Phụ kiện thời trang"], [852104, "Trang trí nhà"], [600001, "Đồ gia dụng"],
+  [600024, "Đồ bếp"], [600942, "Điện gia dụng"], [601450, "Làm đẹp"], [700645, "Sức khỏe"],
+  [700437, "Đồ ăn uống"], [601739, "Điện thoại, điện tử"], [604579, "Dụng cụ sửa chữa"]];
+const NO_LIMIT = 1e9;
+const $ = id => document.getElementById(id);
+const steps = (...parts) => { const v = []; for (const [a, b, s] of parts) for (let x = a; x < b; x += s) v.push(x); return v; };
+const PRICE = [...steps([0, 2e5, 5e3], [2e5, 5e5, 1e4], [5e5, 1e6, 5e4], [1e6, 3e6, 1e5]), 3e6, NO_LIMIT];
+const GROWTH = [...steps([0, 100, 5], [100, 1000, 50]), 1000];
+const COMMISSION = steps([0, 51, 1]);
+const nearest = (list, x) => list.reduce((best, v, i) => Math.abs(v - x) < Math.abs(list[best] - x) ? i : best, 0);
+
+// Outline icons, 24x24, one per category.
+const ICONS = {
+  0: '<rect x="4" y="4" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="2"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="2"/>',
+  601152: '<path d="M9 3v3.5L7.5 10l1.5 2-4 8.5h14L15 12l1.5-2L15 6.5V3"/><path d="M9 6.5c1.5 2 4.5 2 6 0M9 12h6"/>',
+  824328: '<path d="M8.5 4 4 6.5 5.5 11 8 10v10h8V10l2.5 1L20 6.5 15.5 4c-1 2.2-6 2.2-7 0Z"/>',
+  842888: '<path d="M6 4v5M18 4v5M4 11c1.5-2.5 4-2.5 6-.5l2 1.5 2-1.5c2-2 4.5-2 6 .5 0 4-2 6-4.5 6S12.5 15.5 12 14c-.5 1.5-1 3-3.5 3S4 15 4 11Z"/>',
+  843016: '<path d="M19.5 14.5A8 8 0 1 1 9.5 4.5a6.5 6.5 0 0 0 10 10Z"/><path d="M15 4h4l-4 5h4"/>',
+  601352: '<path d="M3.5 8v8.5a1.5 1.5 0 0 0 1.5 1.5h14a1.5 1.5 0 0 0 1.5-1.5c0-2.5-2-3-4.5-3.7-2-.6-3.5-2.3-4.5-4.8-2 1.5-5.5 1.5-8 0Z"/><path d="M3.5 15h17M12 11.5l1.7-1M14 13.200l1.5-1.2"/>',
+  605248: '<path d="M5 9h14l1 11H4L5 9Z"/><path d="M8.5 11.5V7.5a3.5 3.5 0 0 1 7 0v4"/>',
+  852104: '<path d="M8.5 3h7l3 8h-13l3-8ZM12 11v9M8 20.500h8"/>',
+  600001: '<path d="M4 11.5 12 4l8 7.5M6 10v10h12V10"/><path d="M10 20v-5.5h4V20"/>',
+  600024: '<path d="M4.5 10h15v6.5a3 3 0 0 1-3 3h-9a3 3 0 0 1-3-3V10ZM2.5 12.5h2M19.5 12.5h2M4 10c1-3 4-4 8-4s7 1 8 4M12 6V4"/>',
+  600942: '<path d="M9 3v5M15 3v5M6 8h12v3a6 6 0 0 1-12 0V8ZM12 17v4"/>',
+  601450: '<path d="M9 11V6l5-3v8M7.5 11h8v4h-8zM6.5 15h10v6h-10z"/>',
+  700645: '<path d="M12 20S4 15.5 4 9.5A4.3 4.3 0 0 1 12 7.3 4.3 4.3 0 0 1 20 9.5C20 15.5 12 20 12 20Z"/><path d="M12 10v5M9.5 12.5h5"/>',
+  700437: '<path d="M7 3v18M4.5 3v4.5a2.5 2.5 0 0 0 5 0V3M17 21v-7M17 14c-2.5 0-3-2-3-5s1.5-6 3-6v11Z"/>',
+  601739: '<rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M11 18h2"/>',
+  604579: '<path d="M14.5 6.5a4 4 0 0 1 5-2.3l-2.7 2.7.4 1.9 1.9.4L21 7.5a4.2 4.2 0 0 1-5.7 4.8L8 19.600A2.2 2.2 0 0 1 4.9 16.5l7.3-7.3a4 4 0 0 1 2.3-2.7Z"/>',
+};
+const DEFAULT = {cats: [601152, 824328], min: 0, max: 2e5, growth: 30, commission: 10, details: false, keyword: ""};
+let f = {...DEFAULT};
+try { f = {...f, ...JSON.parse(new URLSearchParams(location.search).get("f") || "{}")}; } catch (e) {}
+const cats = new Set();
+
+const money = x => x >= NO_LIMIT ? "không giới hạn" : x >= 1e6 ? (x / 1e6).toLocaleString("vi") + "tr" : x ? x / 1e3 + "k" : "0đ";
+const from = n => n ? "từ " + n + "%" : "Bất kỳ";
+
+const SLIDERS = {min: PRICE, max: PRICE, growth: GROWTH, commission: COMMISSION};
+for (const id in SLIDERS) {
+  $(id).max = SLIDERS[id].length - 1;
+  $(id).addEventListener("input", e => draw(e.target));
+}
+$("details").addEventListener("change", () => draw());
+
+function show(f) {
+  for (const id in SLIDERS) $(id).value = nearest(SLIDERS[id], f[id]);
+  $("keyword").value = f.keyword;
+  $("details").checked = f.details;
+  cats.clear();
+  for (const id of f.cats) cats.add(id);
+  draw();
+}
+
+for (const [id, name] of [[0, "Tất cả"], ...CATS]) {
+  const b = document.createElement("button");
+  b.type = "button"; b.innerHTML = `<span><svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[id]}</svg></span>${name}`; b.dataset.id = id;
+  b.onclick = () => { if (!id) cats.clear(); else if (!cats.delete(id)) cats.add(id); draw(); };
+  $("cats").append(b);
+}
+
+function fill(input, a, b) {
+  const pos = i => `calc(14px + (100% - 28px) * ${i / input.max})`;
+  const bar = input.parentNode.querySelector("i");
+  bar.style.left = a === null ? "0" : pos(a);
+  bar.style.right = `calc(100% - ${pos(b)})`;
+}
+
+function draw(moved) {
+  const lo = $("min"), hi = $("max");
+  if (+lo.value >= +hi.value) {  // keep the two thumbs apart
+    if (moved === hi) lo.value = hi.value - 1; else hi.value = +lo.value + 1;
+    if (+lo.value >= +hi.value) moved === hi ? hi.value = 1 : lo.value = hi.max - 1;
+  }
+  lo.style.zIndex = +lo.value > lo.max / 2 ? 2 : 1;  // the thumb near the far end stays reachable
+  hi.style.zIndex = +lo.value > lo.max / 2 ? 1 : 2;
+  const min = PRICE[lo.value], max = PRICE[hi.value];
+  $("priceOut").textContent = !min && max >= NO_LIMIT ? "Mọi giá" : max >= NO_LIMIT ? "Trên " + money(min) : money(min) + " – " + money(max);
+  $("growthOut").textContent = from(GROWTH[$("growth").value]).replace("từ ", "+");
+  $("commissionOut").textContent = from(COMMISSION[$("commission").value]).replace("từ ", "");
+  $("cost").textContent = "Tốn " + ($("details").checked ? "11-13" : "1-3") + " call Kalodata";
+  $("catsOut").textContent = cats.size ? cats.size + " ngành" : "Tất cả";
+  fill(lo, +lo.value, +hi.value);
+  fill($("growth"), null, +$("growth").value);
+  fill($("commission"), null, +$("commission").value);
+  for (const b of $("cats").children) b.setAttribute("aria-pressed", +b.dataset.id ? cats.has(+b.dataset.id) : !cats.size);
+}
+
+const result = () => ({cats: [...cats], min: PRICE[$("min").value], max: PRICE[$("max").value], growth: GROWTH[$("growth").value],
+  commission: COMMISSION[$("commission").value], details: $("details").checked, keyword: $("keyword").value.trim()});
+
+const tg = window.Telegram && Telegram.WebApp;
+$("go").onclick = () => {
+  if (tg && tg.initData !== undefined && tg.platform !== "unknown") tg.sendData(JSON.stringify(result()));
+  else $("cost").textContent = "Mở trang này từ bot Telegram để quét";
+};
+if (tg) { tg.ready(); tg.expand(); if (tg.disableVerticalSwipes) try { tg.disableVerticalSwipes(); } catch (e) {}
+  try { tg.setHeaderColor("#06183a"); tg.setBackgroundColor("#f3f5f9"); } catch (e) {} }
+$("reset").onclick = () => show(DEFAULT);
+show(f);
+</script>
+</body>
+</html>
