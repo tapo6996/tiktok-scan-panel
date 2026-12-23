@@ -102,7 +102,8 @@ input[type=range]::-moz-range-thumb { box-sizing: border-box; pointer-events: au
 const CATS = [[601152, "Thời trang nữ"], [824328, "Thời trang nam"], [842888, "Đồ lót nữ"], [843016, "Đồ ngủ nữ"],
   [601352, "Giày dép"], [605248, "Phụ kiện thời trang"], [852104, "Trang trí nhà"], [600001, "Đồ gia dụng"],
   [600024, "Đồ bếp"], [600942, "Điện gia dụng"], [601450, "Làm đẹp"], [700645, "Sức khỏe"],
-  [700437, "Đồ ăn uống"], [601739, "Điện thoại, điện tử"], [604579, "Dụng cụ sửa chữa"]];
+  [700437, "Đồ ăn uống"], [601739, "Điện thoại, điện tử"], [604579, "Dụng cụ sửa chữa"],
+  [835336, "Dụng cụ tập"], [928136, "Sách kỹ năng"]];
 const NO_LIMIT = 1e9;
 const $ = id => document.getElementById(id);
 const steps = (...parts) => { const v = []; for (const [a, b, s] of parts) for (let x = a; x < b; x += s) v.push(x); return v; };
@@ -128,6 +129,8 @@ const ICONS = {
   700645: '<path d="M12 20S4 15.5 4 9.5A4.3 4.3 0 0 1 12 7.3 4.3 4.3 0 0 1 20 9.5C20 15.5 12 20 12 20Z"/><path d="M12 10v5M9.5 12.5h5"/>',
   700437: '<path d="M7 3v18M4.5 3v4.5a2.5 2.5 0 0 0 5 0V3M17 21v-7M17 14c-2.5 0-3-2-3-5s1.5-6 3-6v11Z"/>',
   601739: '<rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M11 18h2"/>',
+  835336: '<path d="M7 12h10M7 6.500v11M4.500 8.500v7M17 6.500v11M19.500 8.500v7M2.500 11v2M21.500 11v2"/>',
+  928136: '<path d="M12 6.500C10 5 7 4.500 4 5v13c3-.5 6 0 8 1.500 2-1.500 5-2 8-1.500V5c-3-.5-6 0-8 1.500ZM12 6.500v13"/>',
   604579: '<path d="M14.5 6.5a4 4 0 0 1 5-2.3l-2.7 2.7.4 1.9 1.9.4L21 7.5a4.2 4.2 0 0 1-5.7 4.8L8 19.600A2.2 2.2 0 0 1 4.9 16.5l7.3-7.3a4 4 0 0 1 2.3-2.7Z"/>',
 };
 const DEFAULT = {cats: [601152, 824328], min: 0, max: 2e5, growth: 30, commission: 10, details: false, keyword: ""};
